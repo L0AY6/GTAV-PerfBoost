@@ -1,0 +1,31 @@
+name: Build GTAV PerfBoost ASI
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup MSVC Compiler
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+
+    - name: Compile PerfBoost.asi
+      shell: cmd
+      run: |
+        if not exist output mkdir output
+        cl /LD /EHsc /O2 /MT /std:c++17 PerfBoost.cpp /Fe:output\PerfBoost.asi
+
+    - name: Upload PerfBoost Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: GTAV-PerfBoost-ASI
+        path: output/PerfBoost.asi
